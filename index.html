@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CB Class Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0a0a12;--bg2:#12121f;--card:#1a1a2e;--border:#2a2a40;--primary:#6c5ce7;--success:#00d9a5;--warning:#ffc048;--danger:#ff6b6b;--info:#4ecdc4;--text:#fff;--text2:#a0a0b8;--muted:#6c6c80}
+        body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        
+        /* Auth Screens */
+        .auth-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--bg) 0%,#1a1a2e 100%)}
+        .auth-box{background:var(--card);border-radius:20px;padding:40px;width:100%;max-width:420px;border:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+        .auth-logo{text-align:center;margin-bottom:32px}
+        .auth-logo .logo-icon{width:70px;height:70px;background:linear-gradient(135deg,var(--primary),var(--info));border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;margin-bottom:16px}
+        .auth-logo h1{font-size:24px;margin-bottom:4px}
+        .auth-logo p{color:var(--muted);font-size:14px}
+        .auth-tabs{display:flex;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:24px}
+        .auth-tab{flex:1;padding:12px;text-align:center;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text2);background:none;border:none;transition:0.2s}
+        .auth-tab.active{background:var(--primary);color:#fff}
+        .auth-form{display:none}.auth-form.active{display:block}
+        .form-group{margin-bottom:20px}
+        .form-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:8px}
+        .form-input{width:100%;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;transition:0.2s}
+        .form-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,92,231,0.2)}
+        .form-input::placeholder{color:var(--muted)}
+        .input-icon{position:relative}
+        .input-icon i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+        .input-icon input{padding-left:46px}
+        .btn{width:100%;padding:14px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:0.2s;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+        .btn-primary{background:linear-gradient(135deg,var(--primary),#8b7cf7);color:#fff}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(108,92,231,0.4)}
+        .btn-primary:disabled{opacity:0.7;cursor:not-allowed;transform:none}
+        .btn-google{background:var(--bg2);color:var(--text);border:1px solid var(--border);margin-top:12px}
+        .btn-google:hover{border-color:var(--primary)}
+        .divider{display:flex;align-items:center;margin:20px 0;color:var(--muted);font-size:13px}
+        .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+        .divider span{padding:0 16px}
+        .auth-footer{text-align:center;margin-top:24px;font-size:13px;color:var(--muted)}
+        .auth-footer a{color:var(--primary);text-decoration:none;font-weight:600}
+        .auth-error{background:rgba(255,107,107,0.15);border:1px solid var(--danger);color:var(--danger);padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:20px;display:none}
+        .auth-error.show{display:flex;align-items:center;gap:10px}
+        .auth-success{background:rgba(0,217,165,0.15);border:1px solid var(--success);color:var(--success);padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:20px;display:none}
+        .auth-success.show{display:flex;align-items:center;gap:10px}
+        .forgot-link{text-align:right;margin-top:-12px;margin-bottom:20px}
+        .forgot-link a{color:var(--primary);font-size:13px;text-decoration:none}
+        .spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        
+        /* Main App */
+        .app{display:none;min-height:100vh}
+        .app.active{display:flex}
+        .sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--border);padding:20px;position:fixed;height:100vh;z-index:100;transition:.3s;display:flex;flex-direction:column}
+        .logo{display:flex;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--border);margin-bottom:20px}
+        .logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--primary),var(--info));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+        .logo h1{font-size:16px}.logo span{font-size:11px;color:var(--muted)}
+        .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;margin-bottom:4px;transition:.2s}
+        .nav-item:hover{background:var(--card);color:var(--text)}.nav-item.active{background:var(--primary);color:#fff}
+        .nav-item i{width:18px}.badge{margin-left:auto;background:var(--danger);padding:2px 8px;border-radius:10px;font-size:11px}
+        .sidebar-footer{margin-top:auto;padding-top:20px;border-top:1px solid var(--border)}
+        .user-info{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-radius:10px;margin-bottom:12px}
+        .user-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),var(--info));border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+        .user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+        .user-email{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+        .sync-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:8px 14px}
+        .sync-status.syncing{color:var(--warning)}
+        .sync-status.synced{color:var(--success)}
+        .sync-status i{font-size:14px}
+        .main{flex:1;margin-left:260px;padding:24px}
+        .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+        .header h2{font-size:24px;font-weight:700}.header p{color:var(--muted);font-size:13px}
+        .header-actions{display:flex;gap:10px;flex-wrap:wrap}
+        .btn-sm{padding:10px 18px;width:auto;border-radius:8px;font-size:13px}
+        .btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+        .btn-success{background:var(--success);color:#fff}
+        .btn-danger{background:var(--danger);color:#fff}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+        .stat{background:var(--card);border-radius:14px;padding:20px;border:1px solid var(--border);position:relative;overflow:hidden}
+        .stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+        .stat.green::before{background:var(--success)}.stat.yellow::before{background:var(--warning)}
+        .stat.purple::before{background:var(--primary)}.stat.blue::before{background:var(--info)}
+        .stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:16px}
+        .stat.green .stat-icon{background:rgba(0,217,165,.15);color:var(--success)}
+        .stat.yellow .stat-icon{background:rgba(255,192,72,.15);color:var(--warning)}
+        .stat.purple .stat-icon{background:rgba(108,92,231,.15);color:var(--primary)}
+        .stat.blue .stat-icon{background:rgba(78,205,196,.15);color:var(--info)}
+        .stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+        .stat-value{font-size:26px;font-weight:700;margin-top:4px}
+        .card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px}
+        .card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+        .card-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px}.card-title i{color:var(--primary)}
+        .card-body{padding:20px}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+        th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg2)}
+        td{font-size:13px}tr:hover td{background:rgba(108,92,231,.05)}
+        .avatar{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--info));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;margin-right:10px}
+        .student-cell{display:flex;align-items:center}.student-name{font-weight:600}.student-sub{font-size:11px;color:var(--muted)}
+        .status{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+        .status-success{background:rgba(0,217,165,.15);color:var(--success)}
+        .status-warning{background:rgba(255,192,72,.15);color:var(--warning)}
+        .status-danger{background:rgba(255,107,107,.15);color:var(--danger)}
+        .status-info{background:rgba(78,205,196,.15);color:var(--info)}
+        .actions{display:flex;gap:6px}
+        .action-btn{width:30px;height:30px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:.2s}
+        .action-btn:hover{transform:scale(1.1)}
+        .action-btn.pay{background:rgba(0,217,165,.15);color:var(--success)}
+        .action-btn.edit{background:rgba(108,92,231,.15);color:var(--primary)}
+        .action-btn.delete{background:rgba(255,107,107,.15);color:var(--danger)}
+        .action-btn.whatsapp{background:rgba(37,211,102,.15);color:#25d366}
+        .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:.3s;padding:20px}
+        .modal-overlay.active{opacity:1;visibility:visible}
+        .modal{background:var(--card);border-radius:14px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border:1px solid var(--border);transform:scale(.9);transition:.3s}
+        .modal-overlay.active .modal{transform:scale(1)}
+        .modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+        .modal-title{font-size:16px;font-weight:700}
+        .modal-close{width:32px;height:32px;border-radius:6px;background:var(--bg2);border:none;color:var(--text2);cursor:pointer}
+        .modal-close:hover{background:var(--danger);color:#fff}
+        .modal-body{padding:20px}.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+        .tabs{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:8px;margin-bottom:20px}
+        .tab{flex:1;padding:10px;text-align:center;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);background:none;border:none}
+        .tab:hover{color:var(--text)}.tab.active{background:var(--primary);color:#fff}
+        .section{display:none}.section.active{display:block;animation:fadeIn .3s}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        .empty{text-align:center;padding:40px 20px;color:var(--muted)}.empty i{font-size:48px;margin-bottom:16px;opacity:.5}
+        .toast-container{position:fixed;top:20px;right:20px;z-index:2000}
+        .toast{background:var(--card);border:1px solid var(--border);padding:14px 18px;border-radius:8px;display:flex;align-items:center;gap:10px;margin-bottom:10px;animation:slideIn .3s;min-width:280px}
+        .toast.success{border-left:3px solid var(--success)}.toast.error{border-left:3px solid var(--danger)}
+        .toast.success i{color:var(--success)}.toast.error i{color:var(--danger)}
+        @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+        .pay-item{display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--bg2);border-radius:10px;margin-bottom:10px}
+        .pay-info{display:flex;align-items:center;gap:12px}
+        .pay-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,217,165,.15);color:var(--success)}
+        .pay-name{font-weight:600;font-size:13px}.pay-sub{font-size:11px;color:var(--muted)}.pay-amount{font-weight:700;color:var(--success)}
+        .receipt{background:#fff;color:#1a1a2e;padding:24px;border-radius:10px;max-width:350px;margin:0 auto}
+        .receipt-header{text-align:center;padding-bottom:16px;border-bottom:2px dashed #ddd;margin-bottom:16px}
+        .receipt-logo{font-size:20px;font-weight:800;color:var(--primary)}
+        .receipt-row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px}
+        .receipt-total{border-top:2px dashed #ddd;padding-top:12px;margin-top:12px;font-weight:700}
+        .menu-toggle{display:none;position:fixed;bottom:20px;right:20px;width:50px;height:50px;background:var(--primary);border:none;border-radius:50%;color:#fff;font-size:20px;cursor:pointer;z-index:200;box-shadow:0 4px 15px rgba(108,92,231,.4)}
+        .overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:99}
+        .loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3000}
+        .loading-overlay .logo-icon{width:80px;height:80px;font-size:32px;margin-bottom:24px;animation:pulse 1.5s infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+        .loading-text{color:var(--text2);font-size:14px}
+        @media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.overlay.open{display:block}.menu-toggle{display:flex;align-items:center;justify-content:center}.main{margin-left:0;padding:16px}.stats{grid-template-columns:1fr 1fr}.grid-2{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.avatar{display:none}}
+        @media(max-width:480px){.stats{grid-template-columns:1fr}.header-actions{width:100%}.header-actions .btn-sm{flex:1;justify-content:center}}
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-overlay" id="loadingScreen">
+        <div class="logo-icon">CB</div>
+        <div class="loading-text">Loading...</div>
+    </div>
+
+    <!-- Auth Container -->
+    <div class="auth-container" id="authContainer" style="display:none">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <div class="logo-icon">CB</div>
+                <h1>Class Manager</h1>
+                <p>Cloud-synced fee management</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            
+            <div class="auth-error" id="authError"><i class="fas fa-exclamation-circle"></i><span></span></div>
+            <div class="auth-success" id="authSuccess"><i class="fas fa-check-circle"></i><span></span></div>
+            
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <div class="forgot-link"><a href="#" onclick="handleForgotPassword(event)">Forgot password?</a></div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <span>Login</span>
+                </button>
+                <button type="button" class="btn btn-google" onclick="handleGoogleLogin()">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+            </form>
+            
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Business Name</label>
+                    <div class="input-icon">
+                        <i class="fas fa-store"></i>
+                        <input type="text" class="form-input" id="regBizName" placeholder="Your Class Name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-input" id="regEmail" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-input" id="regPassword" placeholder="Min 6 characters" required minlength="6">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-input" id="regConfirm" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="registerBtn">
+                    <span>Create Account</span>
+                </button>
+                <button type="button" class="btn btn-google" onclick="handleGoogleLogin()">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app" id="mainApp">
+        <aside class="sidebar" id="sidebar">
+            <div class="logo"><div class="logo-icon">CB</div><div><h1>Class Manager</h1><span>Fee Management</span></div></div>
+            <nav>
+                <div class="nav-item active" data-section="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+                <div class="nav-item" data-section="students"><i class="fas fa-user-graduate"></i> Students</div>
+                <div class="nav-item" data-section="classes"><i class="fas fa-chalkboard"></i> Classes</div>
+                <div class="nav-item" data-section="payments"><i class="fas fa-money-bill-wave"></i> Payments <span class="badge" id="pendingBadge">0</span></div>
+                <div class="nav-item" data-section="reports"><i class="fas fa-chart-bar"></i> Reports</div>
+                <div class="nav-item" data-section="settings"><i class="fas fa-cog"></i> Settings</div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="sync-status" id="syncStatus"><i class="fas fa-cloud"></i> <span>Connected</span></div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div class="user-name" id="userName">User</div>
+                        <div class="user-email" id="userEmail">user@email.com</div>
+                    </div>
+                </div>
+                <div class="nav-item" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+            </div>
+        </aside>
+        <div class="overlay" id="overlay"></div>
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+        
+        <main class="main">
+            <section class="section active" id="section-dashboard">
+                <div class="header"><div><h2>Dashboard</h2><p id="currentDate"></p></div>
+                    <div class="header-actions">
+                        <button class="btn btn-sm btn-secondary" onclick="openModal('payment')"><i class="fas fa-plus"></i> Quick Payment</button>
+                        <button class="btn btn-sm btn-primary" onclick="openModal('student')"><i class="fas fa-user-plus"></i> Add Student</button>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat green"><div class="stat-icon"><i class="fas fa-wallet"></i></div><div class="stat-label">This Month Income</div><div class="stat-value" id="monthIncome">Rs. 0</div></div>
+                    <div class="stat yellow"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-label">Pending Amount</div><div class="stat-value" id="pendingAmt">Rs. 0</div></div>
+                    <div class="stat purple"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-label">Total Students</div><div class="stat-value" id="totalStudents">0</div></div>
+                    <div class="stat blue"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div class="stat-label">Today's Collections</div><div class="stat-value" id="todayAmt">Rs. 0</div></div>
+                </div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-history"></i> Recent Payments</h3></div><div class="card-body" id="recentPayments"></div></div>
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Upcoming Dues</h3></div><div class="card-body" id="upcomingDues"></div></div>
+                </div>
+            </section>
+            
+            <section class="section" id="section-students">
+                <div class="header"><div><h2>Students</h2><p>Manage students</p></div>
+                    <div class="header-actions">
+                        <input type="text" class="form-input" placeholder="Search..." id="studentSearch" oninput="renderStudents()" style="width:200px">
+                        <button class="btn btn-sm btn-primary" onclick="openModal('student')"><i class="fas fa-user-plus"></i> Add Student</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-user-graduate"></i> All Students</h3>
+                        <select class="form-input" id="filterClass" onchange="renderStudents()" style="width:auto"><option value="">All Classes</option></select>
+                    </div>
+                    <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Phone</th><th>Class</th><th>Fee</th><th>Status</th><th>Actions</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+                </div>
+            </section>
+            
+            <section class="section" id="section-classes">
+                <div class="header"><div><h2>Classes</h2><p>Manage classes</p></div>
+                    <div class="header-actions"><button class="btn btn-sm btn-primary" onclick="openModal('class')"><i class="fas fa-plus"></i> Add Class</button></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-chalkboard"></i> All Classes</h3></div>
+                    <div style="overflow-x:auto"><table><thead><tr><th>Class Name</th><th>Schedule</th><th>Fee</th><th>Type</th><th>Students</th><th>Actions</th></tr></thead><tbody id="classesTable"></tbody></table></div>
+                </div>
+            </section>
+            
+            <section class="section" id="section-payments">
+                <div class="header"><div><h2>Payments</h2><p>Track payments</p></div>
+                    <div class="header-actions"><button class="btn btn-sm btn-primary" onclick="openModal('payment')"><i class="fas fa-plus"></i> Record Payment</button></div>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" data-tab="all">All</button>
+                    <button class="tab" data-tab="pending">Pending</button>
+                    <button class="tab" data-tab="paid">Paid</button>
+                    <button class="tab" data-tab="overdue">Overdue</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Payment Records</h3>
+                        <select class="form-input" id="paymentMonth" onchange="renderPayments()" style="width:auto"><option value="">All Months</option></select>
+                    </div>
+                    <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Class</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+                </div>
+            </section>
+            
+            <section class="section" id="section-reports">
+                <div class="header"><div><h2>Reports</h2><p>Analytics</p></div>
+                    <div class="header-actions"><button class="btn btn-sm btn-secondary" onclick="exportCSV()"><i class="fas fa-file-excel"></i> Export</button></div>
+                </div>
+                <div class="stats">
+                    <div class="stat green"><div class="stat-icon"><i class="fas fa-chart-line"></i></div><div class="stat-label">Year Revenue</div><div class="stat-value" id="yearIncome">Rs. 0</div></div>
+                    <div class="stat purple"><div class="stat-icon"><i class="fas fa-percentage"></i></div><div class="stat-label">Collection Rate</div><div class="stat-value" id="collectRate">0%</div></div>
+                    <div class="stat yellow"><div class="stat-icon"><i class="fas fa-calculator"></i></div><div class="stat-label">Average Fee</div><div class="stat-value" id="avgFee">Rs. 0</div></div>
+                    <div class="stat blue"><div class="stat-icon"><i class="fas fa-coins"></i></div><div class="stat-label">Outstanding</div><div class="stat-value" id="outstanding">Rs. 0</div></div>
+                </div>
+                <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-list"></i> Income by Class</h3></div><div class="card-body" id="classIncome"></div></div>
+            </section>
+            
+            <section class="section" id="section-settings">
+                <div class="header"><div><h2>Settings</h2><p>Configure</p></div></div>
+                <div class="grid-2">
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-user-cog"></i> Business</h3></div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">Business Name</label><input type="text" class="form-input" id="bizName"></div>
+                            <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" id="bizPhone"></div>
+                            <button class="btn btn-sm btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save</button>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-bell"></i> Reminder</h3></div>
+                        <div class="card-body">
+                            <div class="form-group"><label class="form-label">WhatsApp Template</label><textarea class="form-input" id="reminderMsg" rows="4">Hello {name}, your fee Rs.{amount} for {class} is due {date}. Please pay soon!</textarea></div>
+                            <button class="btn btn-sm btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Save</button>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-cloud"></i> Cloud Sync</h3></div>
+                        <div class="card-body" style="text-align:center">
+                            <i class="fas fa-cloud-upload-alt" style="font-size:48px;color:var(--success);margin-bottom:16px"></i>
+                            <p style="color:var(--text2);margin-bottom:8px">Your data is automatically synced to cloud</p>
+                            <p style="font-size:12px;color:var(--muted)">Access from any device with your account</p>
+                        </div>
+                    </div>
+                    <div class="card"><div class="card-header"><h3 class="card-title"><i class="fas fa-database"></i> Data</h3></div>
+                        <div class="card-body">
+                            <button class="btn btn-sm btn-secondary" onclick="exportData()" style="width:100%;margin-bottom:10px"><i class="fas fa-download"></i> Export Backup</button>
+                            <button class="btn btn-sm btn-danger" onclick="clearData()" style="width:100%"><i class="fas fa-trash"></i> Clear All Data</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="modal-student">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title" id="studentModalTitle">Add Student</h3><button class="modal-close" onclick="closeModal('student')"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="editStudentId">
+                <div class="form-group"><label class="form-label">Name *</label><input type="text" class="form-input" id="sName"></div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Phone *</label><input type="tel" class="form-input" id="sPhone"></div>
+                    <div class="form-group"><label class="form-label">Parent Phone</label><input type="tel" class="form-input" id="sParent"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Class *</label><select class="form-input" id="sClass"></select></div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Join Date</label><input type="date" class="form-input" id="sJoin"></div>
+                    <div class="form-group"><label class="form-label">Custom Fee</label><input type="number" class="form-input" id="sFee" placeholder="Optional"></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-sm btn-secondary" onclick="closeModal('student')">Cancel</button><button class="btn btn-sm btn-primary" onclick="saveStudent()"><i class="fas fa-save"></i> Save</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-class">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title" id="classModalTitle">Add Class</h3><button class="modal-close" onclick="closeModal('class')"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="editClassId">
+                <div class="form-group"><label class="form-label">Class Name *</label><input type="text" class="form-input" id="cName" placeholder="e.g., Grade 10 ICT"></div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Day</label><select class="form-input" id="cDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+                    <div class="form-group"><label class="form-label">Time</label><input type="time" class="form-input" id="cTime"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Fee (Rs.) *</label><input type="number" class="form-input" id="cFee"></div>
+                    <div class="form-group"><label class="form-label">Payment Type</label><select class="form-input" id="cType" onchange="toggleCustomDate()"><option value="monthly">Monthly</option><option value="per-class">Per Class</option><option value="course-end">Course End</option><option value="custom">Custom Date</option></select></div>
+                </div>
+                <div class="form-group" id="customDateGrp" style="display:none"><label class="form-label">Due Day (1-31)</label><input type="number" class="form-input" id="cDueDay" min="1" max="31"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-sm btn-secondary" onclick="closeModal('class')">Cancel</button><button class="btn btn-sm btn-primary" onclick="saveClass()"><i class="fas fa-save"></i> Save</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-payment">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title">Record Payment</h3><button class="modal-close" onclick="closeModal('payment')"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">Student *</label><select class="form-input" id="pStudent" onchange="loadFee()"></select></div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Amount (Rs.) *</label><input type="number" class="form-input" id="pAmount"></div>
+                    <div class="form-group"><label class="form-label">Date</label><input type="date" class="form-input" id="pDate"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label">Method</label><select class="form-input" id="pMethod"><option value="cash">Cash</option><option value="bank">Bank Transfer</option><option value="online">Online</option></select></div>
+                    <div class="form-group"><label class="form-label">For Month</label><input type="month" class="form-input" id="pMonth"></div>
+                </div>
+                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="pAdvance"> Advance Payment</label></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-sm btn-secondary" onclick="closeModal('payment')">Cancel</button><button class="btn btn-sm btn-success" onclick="savePayment()"><i class="fas fa-check"></i> Save</button></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-receipt">
+        <div class="modal" style="max-width:400px">
+            <div class="modal-header"><h3 class="modal-title">Receipt</h3><button class="modal-close" onclick="closeModal('receipt')"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body" id="receiptContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-sm btn-secondary" onclick="closeModal('receipt')">Close</button>
+                <button class="btn btn-sm btn-primary" onclick="printReceipt()"><i class="fas fa-print"></i> Print</button>
+                <button class="btn btn-sm btn-success" onclick="shareReceipt()"><i class="fab fa-whatsapp"></i> Share</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <script>
+// =====================================================
+// FIREBASE CONFIGURATION - CB Class Manager
+// =====================================================
+const firebaseConfig = {
+    apiKey: "AIzaSyB3v2pvMBIYdTYk9UMWSqRSs1fkb7DgZWo",
+    authDomain: "class-manager-dbf7f.firebaseapp.com",
+    projectId: "class-manager-dbf7f",
+    storageBucket: "class-manager-dbf7f.firebasestorage.app",
+    messagingSenderId: "54454816316",
+    appId: "1:54454816316:web:15a9fd54f03fc92f017d39",
+    measurementId: "G-PBK6XGLPMY"
+};
+
+// Initialize Firebase
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// =====================================================
+// DATA STORE
+// =====================================================
+let data = { students: [], classes: [], payments: [], settings: { bizName: 'CB Classes', bizPhone: '', reminderMsg: 'Hello {name}, your fee Rs.{amount} for {class} is due {date}. Please pay soon!' } };
+let currentUser = null;
+let unsubscribe = null;
+
+// =====================================================
+// AUTH FUNCTIONS
+// =====================================================
+function switchAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    document.querySelector(`.auth-tab:${tab === 'login' ? 'first-child' : 'last-child'}`).classList.add('active');
+    document.getElementById(tab === 'login' ? 'loginForm' : 'registerForm').classList.add('active');
+    hideAuthMessages();
+}
+
+function showAuthError(msg) {
+    const el = document.getElementById('authError');
+    el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+    document.getElementById('authSuccess').classList.remove('show');
+}
+
+function showAuthSuccess(msg) {
+    const el = document.getElementById('authSuccess');
+    el.querySelector('span').textContent = msg;
+    el.classList.add('show');
+    document.getElementById('authError').classList.remove('show');
+}
+
+function hideAuthMessages() {
+    document.getElementById('authError').classList.remove('show');
+    document.getElementById('authSuccess').classList.remove('show');
+}
+
+function setButtonLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div>';
+    } else {
+        btn.disabled = false;
+        btn.innerHTML = `<span>${btnId === 'loginBtn' ? 'Login' : 'Create Account'}</span>`;
+    }
+}
+
+async function handleLogin(e) {
+    e.preventDefault();
+    hideAuthMessages();
+    setButtonLoading('loginBtn', true);
+    
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    try {
+        await auth.signInWithEmailAndPassword(email, password);
+    } catch (error) {
+        showAuthError(getErrorMessage(error.code));
+        setButtonLoading('loginBtn', false);
+    }
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    hideAuthMessages();
+    
+    const bizName = document.getElementById('regBizName').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+    
+    if (password !== confirm) {
+        showAuthError('Passwords do not match');
+        return;
+    }
+    
+    setButtonLoading('registerBtn', true);
+    
+    try {
+        const result = await auth.createUserWithEmailAndPassword(email, password);
+        await result.user.updateProfile({ displayName: bizName });
+        
+        // Create initial data in Firestore
+        await db.collection('users').doc(result.user.uid).set({
+            bizName: bizName,
+            email: email,
+            created: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        
+        await db.collection('users').doc(result.user.uid).collection('data').doc('main').set({
+            students: [],
+            classes: [],
+            payments: [],
+            settings: { bizName: bizName, bizPhone: '', reminderMsg: 'Hello {name}, your fee Rs.{amount} for {class} is due {date}. Please pay soon!' }
+        });
+        
+    } catch (error) {
+        showAuthError(getErrorMessage(error.code));
+        setButtonLoading('registerBtn', false);
+    }
+}
+
+async function handleGoogleLogin() {
+    hideAuthMessages();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    
+    try {
+        const result = await auth.signInWithPopup(provider);
+        
+        // Check if new user
+        const userDoc = await db.collection('users').doc(result.user.uid).get();
+        if (!userDoc.exists) {
+            await db.collection('users').doc(result.user.uid).set({
+                bizName: result.user.displayName || 'My Classes',
+                email: result.user.email,
+                created: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            
+            await db.collection('users').doc(result.user.uid).collection('data').doc('main').set({
+                students: [],
+                classes: [],
+                payments: [],
+                settings: { bizName: result.user.displayName || 'My Classes', bizPhone: '', reminderMsg: 'Hello {name}, your fee Rs.{amount} for {class} is due {date}. Please pay soon!' }
+            });
+        }
+    } catch (error) {
+        showAuthError(getErrorMessage(error.code));
+    }
+}
+
+async function handleForgotPassword(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    
+    if (!email) {
+        showAuthError('Enter your email first');
+        return;
+    }
+    
+    try {
+        await auth.sendPasswordResetEmail(email);
+        showAuthSuccess('Password reset email sent! Check your inbox.');
+    } catch (error) {
+        showAuthError(getErrorMessage(error.code));
+    }
+}
+
+function handleLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+        if (unsubscribe) unsubscribe();
+        auth.signOut();
+    }
+}
+
+function getErrorMessage(code) {
+    const messages = {
+        'auth/email-already-in-use': 'Email already registered',
+        'auth/invalid-email': 'Invalid email address',
+        'auth/operation-not-allowed': 'Operation not allowed',
+        'auth/weak-password': 'Password too weak (min 6 chars)',
+        'auth/user-disabled': 'Account disabled',
+        'auth/user-not-found': 'No account with this email',
+        'auth/wrong-password': 'Incorrect password',
+        'auth/popup-closed-by-user': 'Login cancelled',
+        'auth/network-request-failed': 'Network error. Check connection.',
+        'auth/too-many-requests': 'Too many attempts. Try later.',
+        'auth/invalid-credential': 'Invalid email or password'
+    };
+    return messages[code] || 'An error occurred. Please try again.';
+}
+
+// =====================================================
+// AUTH STATE LISTENER
+// =====================================================
+auth.onAuthStateChanged(async (user) => {
+    document.getElementById('loadingScreen').style.display = 'none';
+    
+    if (user) {
+        currentUser = user;
+        document.getElementById('authContainer').style.display = 'none';
+        document.getElementById('mainApp').classList.add('active');
+        
+        // Update UI
+        document.getElementById('userName').textContent = user.displayName || 'User';
+        document.getElementById('userEmail').textContent = user.email;
+        document.getElementById('userAvatar').textContent = (user.displayName || user.email || 'U')[0].toUpperCase();
+        
+        // Load data with real-time sync
+        loadDataFromFirestore();
+    } else {
+        currentUser = null;
+        document.getElementById('authContainer').style.display = 'flex';
+        document.getElementById('mainApp').classList.remove('active');
+        if (unsubscribe) unsubscribe();
+    }
+});
+
+// =====================================================
+// FIRESTORE DATA SYNC
+// =====================================================
+function loadDataFromFirestore() {
+    setSyncStatus('syncing');
+    
+    unsubscribe = db.collection('users').doc(currentUser.uid).collection('data').doc('main')
+        .onSnapshot((doc) => {
+            if (doc.exists) {
+                data = doc.data();
+                init();
+            }
+            setSyncStatus('synced');
+        }, (error) => {
+            console.error('Firestore error:', error);
+            setSyncStatus('error');
+            toast('Sync error. Changes may not be saved.', 'error');
+        });
+}
+
+async function saveToFirestore() {
+    if (!currentUser) return;
+    
+    setSyncStatus('syncing');
+    
+    try {
+        await db.collection('users').doc(currentUser.uid).collection('data').doc('main').set(data);
+        setSyncStatus('synced');
+    } catch (error) {
+        console.error('Save error:', error);
+        setSyncStatus('error');
+        toast('Failed to save. Check connection.', 'error');
+    }
+}
+
+function setSyncStatus(status) {
+    const el = document.getElementById('syncStatus');
+    if (status === 'syncing') {
+        el.className = 'sync-status syncing';
+        el.innerHTML = '<i class="fas fa-sync fa-spin"></i> <span>Syncing...</span>';
+    } else if (status === 'synced') {
+        el.className = 'sync-status synced';
+        el.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> <span>Synced</span>';
+    } else {
+        el.className = 'sync-status';
+        el.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span>Offline</span>';
+    }
+}
+
+// =====================================================
+// APP FUNCTIONS
+// =====================================================
+function init() {
+    setDate();
+    populateDropdowns();
+    renderDashboard();
+    renderStudents();
+    renderClasses();
+    renderPayments();
+    loadSettingsForm();
+    renderReports();
+    updateBadge();
+    generateMonthlyRecords();
+    setupNav();
+}
+
+function setupNav() {
+    document.querySelectorAll('.nav-item[data-section]').forEach(n => n.addEventListener('click', () => navigateTo(n.dataset.section)));
+    document.getElementById('menuToggle').addEventListener('click', toggleMenu);
+    document.getElementById('overlay').addEventListener('click', toggleMenu);
+    document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', function() {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+        renderPayments();
+    }));
+}
+
+function navigateTo(s) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector(`.nav-item[data-section="${s}"]`).classList.add('active');
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+    document.getElementById(`section-${s}`).classList.add('active');
+    if (window.innerWidth <= 768) toggleMenu();
+}
+
+function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+}
+
+function openModal(n) { document.getElementById(`modal-${n}`).classList.add('active'); }
+function closeModal(n) { document.getElementById(`modal-${n}`).classList.remove('active'); }
+function toggleCustomDate() { document.getElementById('customDateGrp').style.display = document.getElementById('cType').value === 'custom' ? 'block' : 'none'; }
+
+function setDate() {
+    document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('sJoin').value = new Date().toISOString().split('T')[0];
+    document.getElementById('pDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('pMonth').value = new Date().toISOString().slice(0, 7);
+}
+
+function populateDropdowns() {
+    const opts = data.classes.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    document.getElementById('sClass').innerHTML = `<option value="">Select Class</option>${opts}`;
+    document.getElementById('filterClass').innerHTML = `<option value="">All Classes</option>${opts}`;
+    const sOpts = data.students.filter(s => s.status !== 'inactive').map(s => {
+        const cl = data.classes.find(c => c.id === s.classId);
+        return `<option value="${s.id}">${s.name} (${cl ? cl.name : 'No Class'})</option>`;
+    }).join('');
+    document.getElementById('pStudent').innerHTML = `<option value="">Select Student</option>${sOpts}`;
+    const months = [...new Set(data.payments.map(p => p.forMonth))].sort().reverse();
+    document.getElementById('paymentMonth').innerHTML = `<option value="">All Months</option>${months.map(m => `<option value="${m}">${m}</option>`).join('')}`;
+}
+
+// Students
+function saveStudent() {
+    const id = document.getElementById('editStudentId').value;
+    const name = document.getElementById('sName').value.trim();
+    const phone = document.getElementById('sPhone').value.trim();
+    const parent = document.getElementById('sParent').value.trim();
+    const classId = document.getElementById('sClass').value;
+    const join = document.getElementById('sJoin').value;
+    const fee = document.getElementById('sFee').value;
+    if (!name || !phone || !classId) return toast('Fill required fields', 'error');
+    if (id) {
+        const idx = data.students.findIndex(s => s.id === id);
+        if (idx > -1) data.students[idx] = { ...data.students[idx], name, phone, parent, classId, customFee: fee ? +fee : null };
+    } else {
+        const student = { id: Date.now().toString(), name, phone, parent, classId, join: join || new Date().toISOString().split('T')[0], customFee: fee ? +fee : null, status: 'active', created: new Date().toISOString() };
+        data.students.push(student);
+        createPaymentRecord(student);
+    }
+    saveToFirestore();
+    closeModal('student');
+    clearStudentForm();
+    toast('Student saved!', 'success');
+}
+
+function clearStudentForm() {
+    document.getElementById('editStudentId').value = '';
+    document.getElementById('sName').value = '';
+    document.getElementById('sPhone').value = '';
+    document.getElementById('sParent').value = '';
+    document.getElementById('sClass').value = '';
+    document.getElementById('sFee').value = '';
+    document.getElementById('studentModalTitle').textContent = 'Add Student';
+}
+
+function editStudent(id) {
+    const s = data.students.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('editStudentId').value = s.id;
+    document.getElementById('sName').value = s.name;
+    document.getElementById('sPhone').value = s.phone;
+    document.getElementById('sParent').value = s.parent || '';
+    document.getElementById('sClass').value = s.classId;
+    document.getElementById('sFee').value = s.customFee || '';
+    document.getElementById('studentModalTitle').textContent = 'Edit Student';
+    openModal('student');
+}
+
+function deleteStudent(id) {
+    if (!confirm('Delete student and payments?')) return;
+    data.students = data.students.filter(s => s.id !== id);
+    data.payments = data.payments.filter(p => p.studentId !== id);
+    saveToFirestore();
+    toast('Deleted', 'success');
+}
+
+function renderStudents() {
+    const search = document.getElementById('studentSearch').value.toLowerCase();
+    const filter = document.getElementById('filterClass').value;
+    const list = data.students.filter(s => {
+        const match = s.name.toLowerCase().includes(search) || s.phone.includes(search);
+        const classMatch = !filter || s.classId === filter;
+        return match && classMatch;
+    });
+    if (!list.length) {
+        document.getElementById('studentsTable').innerHTML = '<tr><td colspan="6" class="empty"><i class="fas fa-user-graduate"></i><p>No students</p></td></tr>';
+        return;
+    }
+    document.getElementById('studentsTable').innerHTML = list.map(s => {
+        const cl = data.classes.find(c => c.id === s.classId);
+        const fee = s.customFee || (cl ? cl.fee : 0);
+        const status = getPaymentStatus(s.id);
+        return `<tr><td><div class="student-cell"><div class="avatar">${s.name[0].toUpperCase()}</div><div><div class="student-name">${s.name}</div><div class="student-sub">${s.status === 'active' ? 'Active' : 'Inactive'}</div></div></div></td><td>${s.phone}</td><td>${cl ? cl.name : 'N/A'}</td><td>Rs. ${fmt(fee)}</td><td><span class="status status-${status.cls}">${status.txt}</span></td><td><div class="actions"><button class="action-btn pay" onclick="quickPay('${s.id}')" title="Pay"><i class="fas fa-money-bill"></i></button><button class="action-btn whatsapp" onclick="sendReminder('${s.id}')" title="WhatsApp"><i class="fab fa-whatsapp"></i></button><button class="action-btn edit" onclick="editStudent('${s.id}')" title="Edit"><i class="fas fa-edit"></i></button><button class="action-btn delete" onclick="deleteStudent('${s.id}')" title="Delete"><i class="fas fa-trash"></i></button></div></td></tr>`;
+    }).join('');
+}
+
+function getPaymentStatus(studentId) {
+    const month = new Date().toISOString().slice(0, 7);
+    const p = data.payments.find(x => x.studentId === studentId && x.forMonth === month);
+    if (!p) return { txt: 'No Record', cls: 'warning' };
+    if (p.status === 'paid') return { txt: 'Paid', cls: 'success' };
+    if (new Date(p.dueDate) < new Date()) return { txt: 'Overdue', cls: 'danger' };
+    return { txt: 'Pending', cls: 'warning' };
+}
+
+// Classes
+function saveClass() {
+    const id = document.getElementById('editClassId').value;
+    const name = document.getElementById('cName').value.trim();
+    const day = document.getElementById('cDay').value;
+    const time = document.getElementById('cTime').value;
+    const fee = document.getElementById('cFee').value;
+    const type = document.getElementById('cType').value;
+    const dueDay = document.getElementById('cDueDay').value;
+    if (!name || !fee) return toast('Fill required fields', 'error');
+    if (id) {
+        const idx = data.classes.findIndex(c => c.id === id);
+        if (idx > -1) data.classes[idx] = { ...data.classes[idx], name, day, time, fee: +fee, type, dueDay: type === 'custom' ? +dueDay : null };
+    } else {
+        data.classes.push({ id: Date.now().toString(), name, day, time, fee: +fee, type, dueDay: type === 'custom' ? +dueDay : null, created: new Date().toISOString() });
+    }
+    saveToFirestore();
+    closeModal('class');
+    clearClassForm();
+    toast('Class saved!', 'success');
+}
+
+function clearClassForm() {
+    document.getElementById('editClassId').value = '';
+    document.getElementById('cName').value = '';
+    document.getElementById('cTime').value = '';
+    document.getElementById('cFee').value = '';
+    document.getElementById('cDueDay').value = '';
+    document.getElementById('classModalTitle').textContent = 'Add Class';
+}
+
+function editClass(id) {
+    const c = data.classes.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById('editClassId').value = c.id;
+    document.getElementById('cName').value = c.name;
+    document.getElementById('cDay').value = c.day;
+    document.getElementById('cTime').value = c.time || '';
+    document.getElementById('cFee').value = c.fee;
+    document.getElementById('cType').value = c.type;
+    document.getElementById('cDueDay').value = c.dueDay || '';
+    toggleCustomDate();
+    document.getElementById('classModalTitle').textContent = 'Edit Class';
+    openModal('class');
+}
+
+function deleteClass(id) {
+    const count = data.students.filter(s => s.classId === id).length;
+    if (count && !confirm(`${count} students in class. Delete?`)) return;
+    data.classes = data.classes.filter(c => c.id !== id);
+    saveToFirestore();
+    toast('Deleted', 'success');
+}
+
+function renderClasses() {
+    if (!data.classes.length) {
+        document.getElementById('classesTable').innerHTML = '<tr><td colspan="6" class="empty"><i class="fas fa-chalkboard"></i><p>No classes</p></td></tr>';
+        return;
+    }
+    const types = { monthly: 'Monthly', 'per-class': 'Per Class', 'course-end': 'Course End', custom: 'Custom' };
+    document.getElementById('classesTable').innerHTML = data.classes.map(c => {
+        const count = data.students.filter(s => s.classId === c.id).length;
+        return `<tr><td><strong>${c.name}</strong></td><td>${c.day}${c.time ? ' ' + c.time : ''}</td><td>Rs. ${fmt(c.fee)}</td><td><span class="status status-info">${types[c.type]}${c.type === 'custom' ? ' (Day ' + c.dueDay + ')' : ''}</span></td><td>${count}</td><td><div class="actions"><button class="action-btn edit" onclick="editClass('${c.id}')"><i class="fas fa-edit"></i></button><button class="action-btn delete" onclick="deleteClass('${c.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`;
+    }).join('');
+}
+
+// Payments
+function createPaymentRecord(student) {
+    const cl = data.classes.find(c => c.id === student.classId);
+    if (!cl) return;
+    const month = new Date().toISOString().slice(0, 7);
+    data.payments.push({
+        id: Date.now().toString(),
+        studentId: student.id,
+        classId: student.classId,
+        amount: student.customFee || cl.fee,
+        forMonth: month,
+        dueDate: getDueDate(cl),
+        status: 'pending',
+        paidAmount: 0,
+        paidDate: null,
+        method: null,
+        isAdvance: false,
+        created: new Date().toISOString()
+    });
+}
+
+function getDueDate(cl) {
+    const now = new Date();
+    let due;
+    if (cl.type === 'custom' && cl.dueDay) {
+        due = new Date(now.getFullYear(), now.getMonth(), cl.dueDay);
+        if (due < now) due.setMonth(due.getMonth() + 1);
+    } else {
+        due = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    }
+    return due.toISOString().split('T')[0];
+}
+
+function generateMonthlyRecords() {
+    const month = new Date().toISOString().slice(0, 7);
+    let changed = false;
+    data.students.filter(s => s.status !== 'inactive').forEach(s => {
+        if (!data.payments.find(p => p.studentId === s.id && p.forMonth === month)) {
+            const cl = data.classes.find(c => c.id === s.classId);
+            if (cl) {
+                createPaymentRecord(s);
+                changed = true;
+            }
+        }
+    });
+    if (changed) saveToFirestore();
+}
+
+function loadFee() {
+    const sid = document.getElementById('pStudent').value;
+    const s = data.students.find(x => x.id === sid);
+    if (s) {
+        const cl = data.classes.find(c => c.id === s.classId);
+        document.getElementById('pAmount').value = s.customFee || (cl ? cl.fee : 0);
+    }
+}
+
+function quickPay(id) {
+    document.getElementById('pStudent').value = id;
+    loadFee();
+    openModal('payment');
+}
+
+function savePayment() {
+    const studentId = document.getElementById('pStudent').value;
+    const amount = +document.getElementById('pAmount').value;
+    const date = document.getElementById('pDate').value;
+    const method = document.getElementById('pMethod').value;
+    const month = document.getElementById('pMonth').value;
+    const advance = document.getElementById('pAdvance').checked;
+    if (!studentId || !amount) return toast('Fill required fields', 'error');
+    const s = data.students.find(x => x.id === studentId);
+    let p = data.payments.find(x => x.studentId === studentId && x.forMonth === month);
+    if (p) {
+        p.paidAmount += amount;
+        p.paidDate = date || new Date().toISOString().split('T')[0];
+        p.method = method;
+        p.isAdvance = advance;
+        p.status = p.paidAmount >= p.amount ? 'paid' : 'partial';
+    } else {
+        const cl = data.classes.find(c => c.id === s.classId);
+        const fee = s.customFee || (cl ? cl.fee : amount);
+        data.payments.push({
+            id: Date.now().toString(),
+            studentId,
+            classId: s.classId,
+            amount: fee,
+            forMonth: month || new Date().toISOString().slice(0, 7),
+            dueDate: getDueDate(cl || { type: 'monthly' }),
+            status: amount >= fee ? 'paid' : 'partial',
+            paidAmount: amount,
+            paidDate: date || new Date().toISOString().split('T')[0],
+            method,
+            isAdvance: advance,
+            created: new Date().toISOString()
+        });
+    }
+    saveToFirestore();
+    closeModal('payment');
+    toast('Payment recorded!', 'success');
+    showReceipt(studentId, amount, date || new Date().toISOString().split('T')[0], method, month);
+}
+
+function renderPayments() {
+    const tab = document.querySelector('.tab.active').dataset.tab;
+    const monthFilter = document.getElementById('paymentMonth').value;
+    let list = data.payments.filter(p => {
+        const isOverdue = p.status !== 'paid' && new Date(p.dueDate) < new Date();
+        const status = isOverdue ? 'overdue' : p.status;
+        if (tab === 'pending') return status === 'pending' || status === 'partial';
+        if (tab === 'paid') return status === 'paid';
+        if (tab === 'overdue') return status === 'overdue';
+        return true;
+    });
+    if (monthFilter) list = list.filter(p => p.forMonth === monthFilter);
+    list.sort((a, b) => new Date(b.created) - new Date(a.created));
+    if (!list.length) {
+        document.getElementById('paymentsTable').innerHTML = '<tr><td colspan="6" class="empty"><i class="fas fa-money-bill-wave"></i><p>No payments</p></td></tr>';
+        return;
+    }
+    document.getElementById('paymentsTable').innerHTML = list.map(p => {
+        const s = data.students.find(x => x.id === p.studentId);
+        const cl = data.classes.find(x => x.id === p.classId);
+        if (!s) return '';
+        const isOverdue = p.status !== 'paid' && new Date(p.dueDate) < new Date();
+        const status = isOverdue ? 'overdue' : p.status;
+        const statusCls = { paid: 'success', partial: 'info', pending: 'warning', overdue: 'danger' };
+        return `<tr><td><div class="student-cell"><div class="avatar">${s.name[0].toUpperCase()}</div><div><div class="student-name">${s.name}</div><div class="student-sub">${s.phone}</div></div></div></td><td>${cl ? cl.name : 'N/A'}</td><td>Rs. ${fmt(p.amount)}${p.paidAmount > 0 && p.paidAmount < p.amount ? `<br><small style="color:var(--success)">Paid: ${fmt(p.paidAmount)}</small>` : ''}</td><td>${fmtDate(p.dueDate)}</td><td><span class="status status-${statusCls[status]}">${status.charAt(0).toUpperCase() + status.slice(1)}</span></td><td><div class="actions">${p.status !== 'paid' ? `<button class="action-btn pay" onclick="quickPay('${s.id}')" title="Pay"><i class="fas fa-money-bill"></i></button><button class="action-btn whatsapp" onclick="sendReminder('${s.id}')" title="Remind"><i class="fab fa-whatsapp"></i></button>` : `<button class="action-btn edit" onclick="viewReceipt('${p.id}')" title="Receipt"><i class="fas fa-receipt"></i></button><button class="action-btn delete" onclick="cancelPayment('${p.id}')" title="Cancel Payment"><i class="fas fa-undo"></i></button>`}${p.status === 'partial' ? `<button class="action-btn delete" onclick="cancelPayment('${p.id}')" title="Cancel Payment"><i class="fas fa-undo"></i></button>` : ''}</div></td></tr>`;
+    }).join('');
+}
+
+// WhatsApp
+function sendReminder(id) {
+    const s = data.students.find(x => x.id === id);
+    if (!s) return;
+    const cl = data.classes.find(c => c.id === s.classId);
+    const fee = s.customFee || (cl ? cl.fee : 0);
+    const p = data.payments.find(x => x.studentId === id && x.status !== 'paid');
+    let msg = data.settings.reminderMsg.replace('{name}', s.name).replace('{amount}', fmt(fee)).replace('{class}', cl ? cl.name : 'class').replace('{date}', p ? fmtDate(p.dueDate) : 'soon');
+    let phone = s.phone.replace(/\D/g, '');
+    if (!phone.startsWith('94')) phone = '94' + (phone.startsWith('0') ? phone.slice(1) : phone);
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// Receipt
+let lastReceipt = {};
+function showReceipt(studentId, amount, date, method, month) {
+    const s = data.students.find(x => x.id === studentId);
+    const cl = data.classes.find(c => c.id === s.classId);
+    lastReceipt = { student: s, amount, date, method, month, className: cl ? cl.name : 'N/A' };
+    document.getElementById('receiptContent').innerHTML = `<div class="receipt"><div class="receipt-header"><div class="receipt-logo">${data.settings.bizName || 'CB Classes'}</div><p style="font-size:11px;color:#666">Payment Receipt</p></div><div class="receipt-row"><span>Receipt #</span><span>${Date.now().toString().slice(-6)}</span></div><div class="receipt-row"><span>Date</span><span>${fmtDate(date)}</span></div><div class="receipt-row"><span>Student</span><span>${s.name}</span></div><div class="receipt-row"><span>Class</span><span>${cl ? cl.name : 'N/A'}</span></div><div class="receipt-row"><span>Month</span><span>${month}</span></div><div class="receipt-row"><span>Method</span><span>${method ? method.charAt(0).toUpperCase() + method.slice(1) : 'Cash'}</span></div><div class="receipt-row receipt-total"><span>Amount</span><span style="color:#00d9a5">Rs. ${fmt(amount)}</span></div><p style="text-align:center;font-size:11px;color:#999;margin-top:16px">Thank you!</p></div>`;
+    openModal('receipt');
+}
+
+function viewReceipt(id) { const p = data.payments.find(x => x.id === id); if (p) showReceipt(p.studentId, p.paidAmount, p.paidDate, p.method, p.forMonth); }
+
+// Cancel/Reverse Payment
+function cancelPayment(id) {
+    const p = data.payments.find(x => x.id === id);
+    if (!p) return;
+    
+    const s = data.students.find(x => x.id === p.studentId);
+    const studentName = s ? s.name : 'Unknown';
+    
+    if (!confirm(`Cancel payment of Rs. ${fmt(p.paidAmount)} from ${studentName}?\n\nThis will reset the payment to pending.`)) return;
+    
+    // Reset payment to pending
+    p.status = 'pending';
+    p.paidAmount = 0;
+    p.paidDate = null;
+    p.method = null;
+    p.isAdvance = false;
+    
+    saveToFirestore();
+    toast('Payment cancelled!', 'success');
+    renderPayments();
+    renderDashboard();
+    updateBadge();
+}
+
+// Delete Payment Record Completely
+function deletePayment(id) {
+    const p = data.payments.find(x => x.id === id);
+    if (!p) return;
+    
+    const s = data.students.find(x => x.id === p.studentId);
+    const studentName = s ? s.name : 'Unknown';
+    
+    if (!confirm(`Delete payment record for ${studentName} (${p.forMonth})?\n\nThis will completely remove this payment record.`)) return;
+    
+    data.payments = data.payments.filter(x => x.id !== id);
+    
+    saveToFirestore();
+    toast('Payment record deleted!', 'success');
+    renderPayments();
+    renderDashboard();
+    updateBadge();
+}
+
+function printReceipt() {
+    const content = document.getElementById('receiptContent').innerHTML;
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>Receipt</title><style>body{font-family:Arial;padding:20px}.receipt{max-width:300px;margin:0 auto}.receipt-header{text-align:center;margin-bottom:16px}.receipt-logo{font-size:20px;font-weight:bold;color:#6c5ce7}.receipt-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}.receipt-total{border-top:2px dashed #ddd;padding-top:12px;margin-top:12px;font-weight:bold}</style></head><body onload="window.print();window.close()">${content}</body></html>`);
+}
+
+function shareReceipt() {
+    if (!lastReceipt.student) return;
+    const msg = `Payment Receipt - ${data.settings.bizName || 'CB Classes'}%0A%0AStudent: ${lastReceipt.student.name}%0AClass: ${lastReceipt.className}%0AMonth: ${lastReceipt.month}%0AAmount: Rs. ${fmt(lastReceipt.amount)}%0ADate: ${fmtDate(lastReceipt.date)}%0A%0AThank you!`;
+    let phone = lastReceipt.student.phone.replace(/\D/g, '');
+    if (!phone.startsWith('94')) phone = '94' + (phone.startsWith('0') ? phone.slice(1) : phone);
+    window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+}
+
+// Dashboard
+function renderDashboard() {
+    const month = new Date().toISOString().slice(0, 7);
+    const monthPaid = data.payments.filter(p => p.forMonth === month && p.status === 'paid');
+    document.getElementById('monthIncome').textContent = `Rs. ${fmt(monthPaid.reduce((s, p) => s + p.paidAmount, 0))}`;
+    const pending = data.payments.filter(p => p.status !== 'paid');
+    document.getElementById('pendingAmt').textContent = `Rs. ${fmt(pending.reduce((s, p) => s + (p.amount - p.paidAmount), 0))}`;
+    document.getElementById('totalStudents').textContent = data.students.filter(s => s.status !== 'inactive').length;
+    const today = new Date().toISOString().split('T')[0];
+    const todayPaid = data.payments.filter(p => p.paidDate === today);
+    document.getElementById('todayAmt').textContent = `Rs. ${fmt(todayPaid.reduce((s, p) => s + p.paidAmount, 0))}`;
+    const recent = data.payments.filter(p => p.status === 'paid').sort((a, b) => new Date(b.paidDate) - new Date(a.paidDate)).slice(0, 5);
+    document.getElementById('recentPayments').innerHTML = recent.length ? recent.map(p => { const s = data.students.find(x => x.id === p.studentId); const cl = data.classes.find(x => x.id === p.classId); return `<div class="pay-item"><div class="pay-info"><div class="pay-icon"><i class="fas fa-arrow-down"></i></div><div><div class="pay-name">${s ? s.name : 'Unknown'}</div><div class="pay-sub">${cl ? cl.name : ''} • ${fmtDate(p.paidDate)}</div></div></div><div class="pay-amount">+Rs. ${fmt(p.paidAmount)}</div></div>`; }).join('') : '<div class="empty"><i class="fas fa-receipt"></i><p>No payments</p></div>';
+    const upcoming = data.payments.filter(p => { if (p.status === 'paid') return false; const days = Math.ceil((new Date(p.dueDate) - new Date()) / 86400000); return days <= 7 && days >= -7; }).sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate)).slice(0, 5);
+    document.getElementById('upcomingDues').innerHTML = upcoming.length ? upcoming.map(p => { const s = data.students.find(x => x.id === p.studentId); const isOverdue = new Date(p.dueDate) < new Date(); return `<div class="pay-item"><div class="pay-info"><div class="pay-icon" style="background:${isOverdue ? 'rgba(255,107,107,.15)' : 'rgba(255,192,72,.15)'};color:${isOverdue ? 'var(--danger)' : 'var(--warning)'}"><i class="fas fa-${isOverdue ? 'exclamation' : 'clock'}"></i></div><div><div class="pay-name">${s ? s.name : 'Unknown'}</div><div class="pay-sub">Due: ${fmtDate(p.dueDate)}</div></div></div><div style="display:flex;gap:8px;align-items:center"><span style="color:${isOverdue ? 'var(--danger)' : 'var(--warning)'}">Rs. ${fmt(p.amount - p.paidAmount)}</span><button class="action-btn whatsapp" onclick="sendReminder('${s ? s.id : ''}')"><i class="fab fa-whatsapp"></i></button></div></div>`; }).join('') : '<div class="empty"><i class="fas fa-check-circle"></i><p>No upcoming dues</p></div>';
+}
+
+function updateBadge() {
+    const count = data.payments.filter(p => p.status !== 'paid').length;
+    const badge = document.getElementById('pendingBadge');
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'inline' : 'none';
+}
+
+// Reports
+function renderReports() {
+    const year = new Date().getFullYear();
+    const yearPaid = data.payments.filter(p => p.status === 'paid' && new Date(p.paidDate).getFullYear() === year);
+    document.getElementById('yearIncome').textContent = `Rs. ${fmt(yearPaid.reduce((s, p) => s + p.paidAmount, 0))}`;
+    const totalExp = data.payments.reduce((s, p) => s + p.amount, 0);
+    const totalPaid = data.payments.reduce((s, p) => s + p.paidAmount, 0);
+    document.getElementById('collectRate').textContent = totalExp > 0 ? Math.round((totalPaid / totalExp) * 100) + '%' : '0%';
+    document.getElementById('avgFee').textContent = data.classes.length ? `Rs. ${fmt(Math.round(data.classes.reduce((s, c) => s + c.fee, 0) / data.classes.length))}` : 'Rs. 0';
+    document.getElementById('outstanding').textContent = `Rs. ${fmt(data.payments.filter(p => p.status !== 'paid').reduce((s, p) => s + (p.amount - p.paidAmount), 0))}`;
+    const classIncome = data.classes.map(c => ({ name: c.name, income: data.payments.filter(p => p.classId === c.id && p.status === 'paid').reduce((s, p) => s + p.paidAmount, 0) })).sort((a, b) => b.income - a.income);
+    const max = Math.max(...classIncome.map(c => c.income), 1);
+    document.getElementById('classIncome').innerHTML = classIncome.length ? classIncome.map(c => `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>${c.name}</span><span>Rs. ${fmt(c.income)}</span></div><div style="height:6px;background:var(--bg2);border-radius:3px;overflow:hidden"><div style="height:100%;width:${(c.income / max) * 100}%;background:linear-gradient(90deg,var(--primary),var(--info));border-radius:3px"></div></div></div>`).join('') : '<div class="empty"><p>No data</p></div>';
+}
+
+// Settings
+function loadSettingsForm() {
+    document.getElementById('bizName').value = data.settings.bizName || '';
+    document.getElementById('bizPhone').value = data.settings.bizPhone || '';
+    document.getElementById('reminderMsg').value = data.settings.reminderMsg || '';
+}
+
+function saveSettings() {
+    data.settings.bizName = document.getElementById('bizName').value;
+    data.settings.bizPhone = document.getElementById('bizPhone').value;
+    data.settings.reminderMsg = document.getElementById('reminderMsg').value;
+    saveToFirestore();
+    toast('Settings saved!', 'success');
+}
+
+// Export
+function exportData() {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cb-class-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    toast('Exported!', 'success');
+}
+
+function exportCSV() {
+    let csv = 'Date,Student,Class,Amount,Method\n';
+    data.payments.filter(p => p.status === 'paid').forEach(p => {
+        const s = data.students.find(x => x.id === p.studentId);
+        const cl = data.classes.find(x => x.id === p.classId);
+        csv += `${p.paidDate},${s ? s.name : 'Unknown'},${cl ? cl.name : 'N/A'},${p.paidAmount},${p.method || 'Cash'}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `payment-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    toast('Exported!', 'success');
+}
+
+function clearData() {
+    if (confirm('Delete ALL data? This cannot be undone!')) {
+        if (confirm('Really sure?')) {
+            data = { students: [], classes: [], payments: [], settings: data.settings };
+            saveToFirestore();
+            toast('Cleared', 'success');
+        }
+    }
+}
+
+// Utilities
+function fmt(n) { return new Intl.NumberFormat('en-LK').format(n); }
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'; }
+function toast(msg, type = 'success') {
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'times-circle'}"></i><span>${msg}</span>`;
+    document.getElementById('toasts').appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+    </script>
+</body>
+</html>
